@@ -1,0 +1,47 @@
+﻿@model List<HolidayFinder.Models.HolidayModel>
+
+<h1>Public Holidays Finder</h1>
+
+<form asp-controller="Home" asp-action="Search" method="get">
+    <label for="countryCode">Country Code:</label>
+    <input id="countryCode" name="countryCode"
+           value="@ViewBag.CountryCode" placeholder="US" required />
+
+    <label for="year">Year:</label>
+    <input id="year" name="year" type="number"
+           value="@ViewBag.Year" required />
+
+    <button type="submit">Submit</button>
+</form>
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <p style="color: red">@ViewBag.ErrorMessage</p>
+}
+
+@if (Model.Count > 0)
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Local Name</th>
+                <th>Country Code</th>
+                <th>Global</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var holiday in Model)
+            {
+                <tr>
+                    <td>@holiday.Date?.ToShortDateString()</td>
+                    <td>@holiday.Name</td>
+                    <td>@holiday.LocalName</td>
+                    <td>@holiday.CountryCode</td>
+                    <td>@holiday.Global</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,84 @@
+﻿<h1>Public Holidays Finder - Ajax</h1>
+
+<form id="holidayForm">
+    <label for="ajaxCountryCode">Country Code:</label>
+    <input id="ajaxCountryCode" value="US" required />
+
+    <label for="ajaxYear">Year:</label>
+    <input id="ajaxYear" type="number" value="2023" required />
+
+    <button type="submit">Search</button>
+</form>
+
+<p id="message"></p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Name</th>
+            <th>Local Name</th>
+            <th>Country Code</th>
+            <th>Global</th>
+        </tr>
+    </thead>
+    <tbody id="holidayRows"></tbody>
+</table>
+
+<script>
+    const form = document.getElementById("holidayForm");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const countryCode =
+            document.getElementById("ajaxCountryCode").value.trim();
+        const year =
+            document.getElementById("ajaxYear").value;
+        const message = document.getElementById("message");
+        const rows = document.getElementById("holidayRows");
+
+        message.textContent = "Loading...";
+        rows.innerHTML = "";
+
+        const url =
+            `/Home/GetHolidays?countryCode=${encodeURIComponent(countryCode)}&year=${year}`;
+
+        try {
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || "Request failed.");
+            }
+
+            const holidays = await response.json();
+
+            if (holidays.length === 0) {
+                message.textContent = "No holidays were found.";
+                return;
+            }
+
+            message.textContent = "";
+
+            for (const holiday of holidays) {
+                const row = document.createElement("tr");
+                const date = holiday.date
+                    ? new Date(holiday.date).toLocaleDateString()
+                    : "";
+
+                row.innerHTML = `
+                    <td>${date}</td>
+                    <td>${holiday.name}</td>
+                    <td>${holiday.localName}</td>
+                    <td>${holiday.countryCode}</td>
+                    <td>${holiday.global}</td>
+                `;
+
+                rows.appendChild(row);
+            }
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    });
+</script>
